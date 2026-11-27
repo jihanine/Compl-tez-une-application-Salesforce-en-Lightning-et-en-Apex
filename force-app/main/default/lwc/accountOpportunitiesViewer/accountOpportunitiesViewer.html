@@ -1,17 +1,22 @@
 <template>
     <lightning-card title="Opportunités du Compte" icon-name="standard:opportunity">
-       
+        <lightning-button slot="actions"
+                          label="Rafraîchir"
+                          onclick={handleRafraichir}
+                          variant="brand"
+                          disabled={isRefreshDisabled}>
+        </lightning-button>
+        
         <div class="slds-p-around_medium">
-            <lightning-button class="slds-m-bottom_small" label="Rafraîchir" onclick={handleRafraichir} variant="brand"></lightning-button>
            
             <template if:true={opportunities}>
                 <lightning-datatable data={opportunities}
                                      columns={columns}
                                      key-field="Id"
-                                     class="slds-box slds-theme_default">
+                                     is-loading={isLoading}>
                 </lightning-datatable>
             </template>
-          
+           
             <template if:true={error}>
                 <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
                     <span class="slds-assistive-text">Erreur</span>
