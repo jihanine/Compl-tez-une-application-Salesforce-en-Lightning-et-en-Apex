@@ -1,4 +1,4 @@
-import { LightningElement, track, api } from 'lwc';
+import { LightningElement, api } from 'lwc';
 import findCasesBySubject from '@salesforce/apex/AccountCasesController.findCasesBySubject';
 
 const COLUMNS = [
@@ -9,23 +9,48 @@ const COLUMNS = [
 
 export default class AccountCaseSearchComponent extends LightningElement {
     @api recordId;
-    @track cases;
-    @track error;
+    cases;
+    error;
     searchTerm = '';
+    isLoading = false;
     columns = COLUMNS;
+
+    get hasCases() {
+        return this.cases?.length > 0;
+    }
+
+    get showNoResults() {
+        return Array.isArray(this.cases) && this.cases.length === 0;
+    }
 
     updateSearchTerm(event) {
         this.searchTerm = event.target.value;
     }
 
     handleSearch() {
-        findCasesBySubject({ accountId: this.recordId, subjectSearchTerm: this.searchTerm })
+        if (!this.recordId || this.isLoading) {
+            return;
+        }
+
+        if (!this.searchTerm.trim()) {
+            this.cases = undefined;
+            this.error = 'Veuillez saisir un sujet à rechercher.';
+            return;
+        }
+
+        this.isLoading = true;
+        this.cases = undefined;
+        this.error = undefined;
+
+        return findCasesBySubject({ accountId: this.recordId, subjectSearchTerm: this.searchTerm })
             .then(result => {
                 this.cases = result;
-                this.error = undefined;
             })
             .catch(error => {
-                this.error = 'Une erreur est survenue lors de la recherche des cases.';
+                this.error = error?.body?.message || 'Une erreur est survenue lors de la recherche des cas.';
+            })
+            .finally(() => {
+                this.isLoading = false;
             });
     }
 }

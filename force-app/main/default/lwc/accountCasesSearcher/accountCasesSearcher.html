@@ -2,20 +2,29 @@
     <lightning-card title="Recherche de Cas par Sujet" icon-name="standard:case">
         <div class="slds-p-around_medium">
             <lightning-input label="Rechercher par Sujet"
+                             type="search"
                              value={searchTerm}
-                             onchange={updateSearchTerm}>
+                             onchange={updateSearchTerm}
+                             oncommit={handleSearch}>
             </lightning-input>
             <lightning-button label="Rechercher"
                               variant="brand"
                               onclick={handleSearch}
+                              disabled={isLoading}
                               class="slds-m-top_small">
             </lightning-button>
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Recherche des cas en cours" size="small"></lightning-spinner>
+            </template>
         </div>
-        <template if:true={cases}>
+        <template if:true={hasCases}>
             <lightning-datatable data={cases}
                                  columns={columns}
                                  key-field="Id">
             </lightning-datatable>
+        </template>
+        <template if:true={showNoResults}>
+            <p class="slds-p-around_medium">Aucun cas trouvé pour ce sujet.</p>
         </template>
         <template if:true={error}>
             <p class="slds-p-around_medium slds-text-color_error">{error}</p>
